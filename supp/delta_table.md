@@ -163,3 +163,12 @@
 | B3c__CEM | G3_S3 | 0.12319848735971381 | 0.12986260811471984 | runs/k4b_verdict_table.json @ 9d397329d2c31254c545d7460f9d79f57d931eb4 $.pairs[14].predicates[0].cells[8].wording.versions.ddof_0.threshold / $.pairs[14].predicates[0].cells[8].wording.versions.ddof_1.threshold |
 
 清点：15 对 × 9 cell × 两版 = 270 个原字段值；每个单元格均直接来自上述 JSON。
+
+## 配对 NMSE 差与跨图 95% 置信区间汇总（n = 10, D0, k/N = 10%）
+
+- 数据来源：`runs/paired_nmse_intervals.json`（由 `diagnostics/paired_nmse_intervals.py` 计算）；135 组完整配对明细见 `supp/effect_sizes_z.md` §5。
+- 三角不等式核验：135 个方法对 × cell 均满足 `s_d <= SD_X + SD_Y`（违例 = 0；双侧 95% t 区间 `df = 9`，`t_{0.975,9} = 2.262157`）。
+- D0 主表汇总（`k/N = 10%`）：
+  - **S1**：`Random - B3a` 跨图均值区间 `+0.219` 至 `+0.358`（所有 95% CI 下界均 `>= +0.202`）；`CEM - B3a` 均值范围 `[-0.025, +0.043]`；`CEM - B3c` 均值范围 `[-0.035, -0.029]`。
+  - **S2 / S3**：全配对最大 `|mean_d| = 0.04635 < 0.047`（`Degree - B3a` 于 `G3_S2`）；`Degree - B3c` 达 `+0.042`（`G3_S2` 95% CI `[0.030, 0.055]`）；`Random - CEM` 所有 95% CI 端点均在 `[-0.00619, +0.00683]` 内（绝对值 `<= 0.007`）。
+- 结构漂移 `rho = 15%`：`G1_S1` 与 `G2_S1` 上共有 `9` 对在 `ddof0` 下保持分离（`ddof1` 下为 `7` 对，其中 `Random__B3a` 与 `Random__B3c` 仅通过 `G1_S1`），`G3_S1` 全部未达阈值（前 4 对 `ddof0` 裕度比 `[0.916, 0.995]`，9 对全范围 `0.225–0.995`，`ddof1` 最大 `0.944`）。

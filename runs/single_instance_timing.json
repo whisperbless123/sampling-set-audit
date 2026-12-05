@@ -1,0 +1,56 @@
+{
+  "cell": "G1_S1",
+  "n": 100,
+  "k": 10,
+  "n_graphs_live": 10,
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "hostname": "DESKTOP-O16RHSN",
+  "laplacian_eigh_median_seconds": 0.0015450000064447522,
+  "laplacian_eigh_median_ms": 1.5450000064447522,
+  "methods": {
+    "B3a": {
+      "uses_shared_laplacian_eigh": true,
+      "selection_only_median_seconds": 0.012633399979677051,
+      "eigh_plus_selection_median_seconds": 0.014178399986121804,
+      "live_test_200_median_seconds": 0.012147550005465746,
+      "live_test_200_median_ms": 12.147550005465746,
+      "end_to_end_median_seconds": 0.025704150029923767,
+      "logged_test_200_median_seconds": 0.0052093999984208494
+    },
+    "B3b": {
+      "uses_shared_laplacian_eigh": false,
+      "note": "Runs internal eigvalsh inside greedy candidate loop; no shared laplacian_eigh added.",
+      "selection_only_median_seconds": 0.30877359997248277,
+      "live_test_200_median_seconds": 0.010587950004264712,
+      "live_test_200_median_ms": 10.587950004264712,
+      "end_to_end_median_seconds": 0.32069429993862286,
+      "logged_test_200_median_seconds": 0.005278150027152151
+    },
+    "B3c": {
+      "uses_shared_laplacian_eigh": true,
+      "selection_only_median_seconds": 0.02654130000155419,
+      "eigh_plus_selection_median_seconds": 0.028086300007998943,
+      "live_test_200_median_seconds": 0.01141194999217987,
+      "live_test_200_median_ms": 11.41194999217987,
+      "end_to_end_median_seconds": 0.041227800014894456,
+      "logged_test_200_median_seconds": 0.005245850014034659
+    },
+    "CEM": {
+      "budget_evals": 2000,
+      "runs": 30,
+      "source": "logged D0 runs/sealed/cem_d0_G1_S1_k10_N100.jsonl (includes test scoring)",
+      "end_to_end_median_seconds": 3.457228000013856
+    },
+    "DQN": {
+      "budget_evals": 2000,
+      "runs": 30,
+      "source": "logged D0 runs/sealed/dqn_d0_G1_S1_k10_N100.jsonl (wall_seconds excludes initial laplacian_eigh)",
+      "cpu_training_component_median_seconds": 44.81783029716462,
+      "end_to_end_median_seconds": 52.41135429998394
+    }
+  }
+}

@@ -103,13 +103,23 @@
 
 ## 墙钟与特征分解成本
 
-以下仅给已落档字段与口径；未从预算外推实际方法成本。
+以下保留既有落档字段与 SHA-256 记录，并补充 `G1_S1`（$N=100, k=10$，单线程 BLAS）的特征分解与选点耗时拆解（见 `runs/single_instance_timing.json`，复现脚本 `diagnostics/single_instance_timing.py`）。
 
-| 项目 | 已落档指针/状态 |
+| 项目 | 记录位置 / 摘要 |
 |---|---|
-| 单次管线评估墙钟；非闭式判据特征分解计时 | runs/timing_budget.json @ 967f7e80cf135db1257cdd8302f3caa8903e8909；sha256 2ac87220588d4db32103497c50d65f640401738f8449e74da540804fbf5d1e4a；$.single_eval["100"].median_seconds / $.single_eval["300"].median_seconds |
-| 逐 run 墙钟记录；非单独特征分解计时 | runs/d0_G1_S1_k10_N100.jsonl @ 967f7e80cf135db1257cdd8302f3caa8903e8909；sha256 3951d09c77b0db952995483c76aa83bcff273e6b54cfb5cc030851399280e755；各 JSONL 行 $.method / $.elapsed_seconds |
-| 单独特征分解成本 | not measured；上述落档未给出独立特征分解成本字段 |
+| 单次管线评估墙钟；非闭式判据特征分解计时 | runs/timing_budget.json @ 967f7e80cf135db1257cdd8302f3caa8903e8909；sha256 2ac87220588d4db32103497c50d65f640401738f8449e74da540804fbf5d1e4a；`$.single_eval["100"].median_seconds` (`0.001756 s`) / `$.single_eval["300"].median_seconds` (`0.007524 s`) |
+| 逐 run 墙钟记录；非单独特征分解计时 | runs/d0_G1_S1_k10_N100.jsonl @ 967f7e80cf135db1257cdd8302f3caa8903e8909；sha256 3951d09c77b0db952995483c76aa83bcff273e6b54cfb5cc030851399280e755；各 JSONL 行 `$.method` / `$.elapsed_seconds` |
+| 独立特征分解与闭式选点耗时（`G1_S1, N=100, k=10`, 单线程） | 既有 D0 日志未单列独立特征分解；`runs/single_instance_timing.json` 记录 10 图实测中位值：`laplacian_eigh` `1.545 ms`（`0.0015 s`）；`B3a`/`B3c` 复用该特征分解，`B3b` 于贪心循环内自调 `eigvalsh`（不含共享 `laplacian_eigh`） |
+
+### 单线程 `G1_S1` 端到端耗时拆解（$N = 100, k = 10$，中位值）
+
+| Method | Sample | Eigendecomposition + Selection / Search / Training | 200-Signal Test Scoring | End-to-End Median |
+|---|---|---:|---:|---:|
+| `B3a` (E-optimal) | 10 graphs | `0.0142 s` (`0.0015 s` eigh + `0.0126 s` sel) | `0.0121 s` (batch; D0 log `0.0052 s`) | **`0.0257 s`** |
+| `B3c` (A-optimal) | 10 graphs | `0.0281 s` (`0.0015 s` eigh + `0.0265 s` sel) | `0.0114 s` (batch; D0 log `0.0052 s`) | **`0.0412 s`** |
+| `B3b` ($\lambda_{\min}$) | 10 graphs | `0.3088 s` (greedy internal `eigvalsh`, no shared `eigh`) | `0.0106 s` (batch; D0 log `0.0053 s`) | **`0.3207 s`** |
+| `CEM` ($E = 2000$) | D0 (30 runs) | Included in total (2000 pipeline evals) | Included in total | **`3.4572 s`** |
+| `DQN` ($E = 2000$) | D0 (30 runs) | `44.8178 s` CPU training + 2000 evals (excludes initial `eigh`) | Included in total | **`52.4114 s`** |
 
 ## 从 §2 下沉的三项原文
 
@@ -173,4 +183,4 @@ the recorded rule / the recorded rule / the recorded rule；CEM 原文已在 S2�
 
 条44后半；the recorded rule / the recorded rule 已准下沉；零额外开发查询及其校准/冻结前提保留。
 
-抽批说明的实现出处：[internal record, not released]。CEM 计费原文见本文件 CEM billing；墙钟与特征分解成本见本文件对应表，其中独立特征分解计时仍为 not measured。
+抽批说明的实现出处：[internal record, not released]。CEM 计费原文见本文件 CEM billing；单实例墙钟与特征分解成本拆解见上表及 `runs/single_instance_timing.json`。
